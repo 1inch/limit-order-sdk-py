@@ -1,7 +1,7 @@
 from eth_abi import decode, encode
 import eth_utils
 from limit_order_sdk.libs.byte_utils import UINT_160_MAX, UINT_256_MAX, is_hex_string, add_0x
-from limit_order_sdk.utils.rand_int import rand_int
+from limit_order_sdk.utils.salt_utils import generate_salt, verify_salt
 from limit_order_sdk.address import Address
 from limit_order_sdk.limit_order import Extension, LimitOrderV4Struct, OrderInfoData, MakerTraits
 from limit_order_sdk.limit_order.eip712 import build_order_typed_data, get_limit_order_v4_domain, get_order_hash
@@ -15,7 +15,8 @@ class LimitOrder:
         self.taker_asset = order_info.taker_asset
         self.making_amount = order_info.making_amount
         self.taking_amount = order_info.taking_amount
-        self.salt = self.verify_salt(order_info.salt or self.build_salt(extension), extension)
+        # Use the utility functions for salt handling
+        self.salt = verify_salt(order_info.salt or generate_salt(extension), extension)
         self.maker = order_info.maker
         self.receiver = order_info.receiver if order_info.receiver and not order_info.receiver.equal(order_info.maker) else Address("0x0000000000000000000000000000000000000000")
         self.maker_traits = maker_traits
@@ -40,29 +41,6 @@ class LimitOrder:
             and str(self.receiver) == str(other.receiver)
             and self.maker_traits.as_int() == other.maker_traits.as_int()
         )
-
-    @staticmethod
-    def build_salt(extension: Extension, base_salt=rand_int(1 << 96 - 1)) -> int:
-        # Build correct salt for order
-        #
-        # If order has extension - it is crucial to build correct salt
-        # otherwise order won't be ever filled
-        #
-        # @see https://github.com/1inch/limit-order-protocol/blob/7bc5129ae19832338169ca21e4cf6331e8ff44f6/contracts/OrderLib.sol#L153
-        if extension.is_empty():
-            return base_salt
-        return (base_salt << 160) | (extension.keccak256() & UINT_160_MAX)
-
-    @staticmethod
-    def verify_salt(salt: int, extension: Extension) -> int:
-        assert salt <= UINT_256_MAX, "salt too big"
-        if extension.is_empty():
-            return salt
-
-        hash_ = salt & UINT_160_MAX
-        expected_hash = extension.keccak256() & UINT_160_MAX
-        assert hash_ == expected_hash, "invalid salt: lowest 160 bits should be extension hash"
-        return salt
 
     @staticmethod
     def from_calldata(bytes_: str):

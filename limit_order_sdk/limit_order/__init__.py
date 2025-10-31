@@ -5,3 +5,5 @@ from limit_order_sdk.limit_order.custom_types import LimitOrderV4Struct, OrderIn
 from limit_order_sdk.limit_order.limit_order import LimitOrder
 from limit_order_sdk.limit_order.extension_builder import ExtensionBuilder
 from limit_order_sdk.limit_order.taker_traits import TakerTraits
+from limit_order_sdk.limit_order.fee_extension_builder import FeeExtensionBuilder
+from limit_order_sdk.limit_order.limit_order_with_fee import LimitOrderWithFee, FeeOrderInfo
