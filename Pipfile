@@ -9,11 +9,16 @@ verify_ssl = true
 name = "testpypi"
 
 [packages]
-web3 = "*"
-requests = "*"
+web3 = ">=6.20.4,<7"
+requests = ">=2.34.2,<3"
+aiohttp = ">=3.14.3,<4"
+urllib3 = ">=2.7.0,<3"
+protobuf = ">=5.29.6,<6"
+idna = ">=3.19,<4"
 
 [dev-packages]
-pytest = "*"
+pytest = ">=9.1.1,<10"
+zipp = ">=3.23.1,<4"
 build = "*"
 twine = "*"
 mypy = "*"
